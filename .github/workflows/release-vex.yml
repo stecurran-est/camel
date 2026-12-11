@@ -1,39 +1,39 @@
 name: Release VEX
-  
-   on:
-      release:
-        types: [published]
-  
-    permissions:
-      contents: write        # gh release upload
-      pull-requests: read    # PR scan (needed for private repositories)
-  
-    jobs:
-      vex:
-        runs-on: ubuntu-24.04
-        steps:
-          - name: Checkout repository (full history)
-            uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-            with:
-              fetch-depth: 0
-  
-          - name: Generate CSAF VEX
-            id: vex
-            uses: Nordix/vex-tools@5feece152b0ba265887f7ad2bdb600613be83370 # main at the merge of PR #2
-            with:
-              release-tag: ${{ github.event.release.tag_name }}
-              per-cve: 'true'
-              # upstream-url: https://github.com/apache/camel.git   # only if the upstream can't be auto-detected
-  
-          - name: Upload VEX to the release
-            if: steps.vex.outputs.vex-file != ''
-            env:
-              GH_TOKEN: ${{ github.token }}
-              TAG: ${{ github.event.release.tag_name }}
-              VEX_FILE: ${{ steps.vex.outputs.vex-file }}
-              REPO: ${{ github.repository }}
-            run: |
-              gh release upload "$TAG" \
-                "$VEX_FILE#VEX (CSAF 2.0)" \
-                --clobber \
-                --repo "$REPO"
+
+on:
+   release:
+      types: [published]
+
+  permissions:
+    contents: write        # gh release upload
+    pull-requests: read    # PR scan (needed for private repositories)
+
+  jobs:
+    vex:
+      runs-on: ubuntu-24.04
+      steps:
+        - name: Checkout repository (full history)
+          uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+          with:
+            fetch-depth: 0
+
+        - name: Generate CSAF VEX
+          id: vex
+          uses: Nordix/vex-tools@5feece152b0ba265887f7ad2bdb600613be83370 # main at the merge of PR #2
+          with:
+            release-tag: ${{ github.event.release.tag_name }}
+            per-cve: 'true'
+            # upstream-url: https://github.com/apache/camel.git   # only if the upstream can't be auto-detected
+
+        - name: Upload VEX to the release
+          if: steps.vex.outputs.vex-file != ''
+          env:
+            GH_TOKEN: ${{ github.token }}
+            TAG: ${{ github.event.release.tag_name }}
+            VEX_FILE: ${{ steps.vex.outputs.vex-file }}
+            REPO: ${{ github.repository }}
+          run: |
+            gh release upload "$TAG" \
+              "$VEX_FILE#VEX (CSAF 2.0)" \
+              --clobber \
+              --repo "$REPO"
